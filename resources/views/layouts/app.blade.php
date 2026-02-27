@@ -50,12 +50,13 @@
                         <div class="dropdown-divider"></div>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
-                            <a href="{{ route('logout') }}" class="dropdown-item"
-                                onclick="event.preventDefault(); this.closest('form').submit();">
+                            <button type="submit" class="dropdown-item"
+                                style="background: none; border: none; padding: 0; color: inherit;">
                                 <i class="mr-2 fas fa-sign-out-alt"></i>
                                 {{ __('Log Out') }}
-                            </a>
+                            </button>
                         </form>
+
                     </div>
                 </li>
             </ul>

@@ -9,7 +9,6 @@ Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
 
-Route::apiResource('biodata', BiodataController::class);
-
-Route::apiResource('projects', ProjectController::class);
+Route::apiResource('/biodata', BiodataController::class);
+Route::apiResource('/projects', ProjectController::class);
 

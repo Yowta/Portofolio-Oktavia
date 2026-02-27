@@ -1,35 +1,48 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Auth;
 use App\Models\Biodata;
+use App\Models\Project;
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Admin\BiodataController;
 use App\Http\Controllers\Admin\ProjectController;
+use App\Http\Controllers\Admin\DashboardController;
 
-//Halaman Home
+// Halaman Home (Publik)
 Route::get('/', function () {
-    $biodata = \App\Models\Biodata::first();
-    $projects = \App\Models\Project::all();
+    $biodata = Biodata::first();
+    $projects = Project::all();
     return view('home', compact('biodata', 'projects'));
 })->name('home');
 
-// Login dan Logout
+// Login
 Route::get('/login', function () {
     return view('auth.login');
 })->name('login');
 
-Route::post('/login', [\App\Http\Controllers\AuthController::class, 'login'])->name('login.process');
-Route::post('/logout', [\App\Http\Controllers\AuthController::class, 'logout'])->name('logout');
+Route::post('/login', [AuthController::class, 'login'])->name('login.process');
 
-// Dashboard & CRUD Admin
+// Logout
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+// Area Admin (Harus Login)
 Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () {
-    Route::get('/', [\App\Http\Controllers\Admin\DashboardController::class, 'index'])->name('dashboard');
+
+    // Dashboard Admin
+    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+
+    // Biodata
     Route::get('/biodata', [BiodataController::class, 'show'])->name('biodata.show');
     Route::get('/biodata/edit', [BiodataController::class, 'edit'])->name('biodata.edit');
     Route::put('/biodata/update/{id}', [BiodataController::class, 'update'])->name('biodata.update');
+
+    // Project (tanpa route show)
     Route::resource('project', ProjectController::class)->except(['show']);
-    // Profile admin
+
+    // Profile Admin
     Route::get('/profile', function () {
-        $user = auth()->user();
+        $user = Auth::user();
         return view('admin.profile.show', compact('user'));
     })->name('profile.show');
 });
